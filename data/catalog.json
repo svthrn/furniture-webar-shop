@@ -1,40 +1,39 @@
 {
   "currency": "RUB",
-  "updated": "2026-11-27",
+  "updated": "2026-12-01",
   "products": [
     {
       "id": "chair-nord",
-      "name": "Стул Nord",
+      "name": "Кресло Nord",
       "category": "Кресла",
-      "price": 7490,
-      "dimensions": { "width": 46, "depth": 48, "height": 97 },
-      "materials": ["Стальной каркас", "Ткань букле", "Берёзовая фанера"],
+      "price": 24900,
+      "dimensions": { "width": 100, "depth": 95, "height": 85 },
+      "materials": ["Ткань велюр", "Массив дерева", "Хромированная сталь"],
+      "color": "Горчичный, натуральное дерево",
       "colors": [
-        { "id": "graphite", "name": "Графит", "hex": "#4b5563", "material": 1 },
-        { "id": "indigo", "name": "Индиго", "hex": "#2f4a7a", "material": 1 },
-        { "id": "sand", "name": "Песок", "hex": "#c8b391", "material": 1 }
+        { "id": "mustard", "name": "Горчичный, натуральное дерево", "hex": "#e8c468" }
       ],
       "model": "assets/models/chair.glb",
       "poster": "assets/posters/chair-nord.webp",
       "ios_src": null,
-      "description": "Компактный стул с гнутым каркасом и мягким сиденьем для столовой зоны."
+      "description": "Уютное круглое кресло для отдыха с мягкими подушками и встроенным приставным столиком."
     },
     {
       "id": "table-linea",
-      "color_materials": [0, 1],
-      "name": "Стол обеденный Linea",
+      "name": "Кофейный столик Linea",
       "category": "Столы",
-      "price": 32900,
-      "dimensions": { "width": 120, "depth": 70, "height": 76 },
-      "materials": ["Массив дуба", "Шпон дуба", "Металлические опоры"],
+      "price": 18900,
+      "scale": "0.33 0.84 0.42",
+      "dimensions": { "width": 95, "depth": 60, "height": 42 },
+      "materials": ["Массив дерева", "Шпон", "Устойчивые опоры"],
+      "color": "Натуральное дерево",
       "colors": [
-        { "id": "oak", "name": "Натуральный дуб", "hex": "#b8875a", "original": true },
-        { "id": "walnut", "name": "Тёмный орех", "hex": "#6d4b32" },
-        { "id": "white", "name": "Белый лак", "hex": "#e8e4dd" }
+        { "id": "wood", "name": "Натуральное дерево", "hex": "#b8875a" }
       ],
       "model": "assets/models/table.glb",
       "poster": "assets/posters/table-linea.webp",
-      "description": "Обеденный стол на 4–6 человек: массивная столешница на четырёх конических опорах."
+      "ios_src": null,
+      "description": "Компактный кофейный столик для гостиной с широкой столешницей и устойчивыми опорами."
     },
     {
       "id": "sofa-loft",
@@ -42,16 +41,15 @@
       "category": "Диваны",
       "price": 89900,
       "dimensions": { "width": 196, "depth": 85, "height": 88 },
-      "materials": ["Каркас из массива", "Рогожка", "Наполнитель ППУ", "Металлические ножки"],
+      "materials": ["Рогожка", "Каркас из массива", "Наполнитель ППУ", "Деревянные ножки"],
+      "color": "Графит",
       "colors": [
-        { "id": "graphite", "name": "Графит", "hex": "#3b4252", "original": true },
-        { "id": "moss", "name": "Мох", "hex": "#5c6b4a" },
-        { "id": "clay", "name": "Терракота", "hex": "#a75f47" }
+        { "id": "graphite", "name": "Графит", "hex": "#3b4252" }
       ],
       "model": "assets/models/sofa.glb",
       "poster": "assets/posters/sofa-loft.webp",
       "ios_src": null,
-      "description": "Трёхместный диван с двумя подушками и низкими ножками под лофт-интерьер."
+      "description": "Трёхместный диван с двумя декоративными подушками и устойчивыми деревянными ножками."
     }
   ]
 }
