@@ -11,6 +11,34 @@
     fixed: "1:1 — реальный размер мебели",
     auto: "Свободный — размер не привязан к 1:1",
   };
+  // Сценарии освещения: HDR-карта + экспозиция, тени и тонмаппинг model-viewer.
+  const LIGHT_SCENARIOS = {
+    studio: {
+      environment: "assets/env/studio.hdr",
+      exposure: "0.95",
+      shadowIntensity: "1.5",
+      shadowSoftness: "0.55",
+      toneMapping: "agx",
+      className: "",
+    },
+    daylight: {
+      environment: "assets/env/daylight.hdr",
+      exposure: "1.0",
+      shadowIntensity: "1.2",
+      shadowSoftness: "0.65",
+      toneMapping: "neutral",
+      className: "modal__viewer--daylight",
+    },
+    evening: {
+      environment: "assets/env/evening.hdr",
+      exposure: "0.9",
+      shadowIntensity: "1.7",
+      shadowSoftness: "0.8",
+      toneMapping: "agx",
+      className: "modal__viewer--evening",
+    },
+  };
+  const DEFAULT_LIGHT = "studio";
   // Минималистичная заглушка вместо постера: аккуратный «3D-куб» без эмодзи.
   const POSTER_FALLBACK_SVG =
     '<svg class="card__placeholder-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">' +
@@ -31,6 +59,7 @@
     selected: null,
     cart: [],
     hotspotSignature: null, // модель, для которой метки уже расставлены
+    light: "studio", // активный сценарий освещения
   };
 
   const el = (id) => document.getElementById(id);
@@ -55,6 +84,8 @@
     materials: el("materials"),
     resetView: el("reset-view"),
     autoRotate: el("auto-rotate"),
+    viewerBox: document.querySelector(".modal__viewer"),
+    lightButtons: Array.from(document.querySelectorAll("[data-light]")),
     arScale: el("ar-scale"),
     arScaleHint: el("ar-scale-hint"),
     arScaleButtons: Array.from(document.querySelectorAll("[data-scale]")),
@@ -447,6 +478,8 @@
       if (node) node.textContent = `${product.dimensions[key]} см`;
     }
     setDimensionsVisible(false);
+    // Каждый товар открывается в «Студии»: выбранный ранее сценарий не переносится.
+    setLightScenario(DEFAULT_LIGHT);
     loadModel(product);
     renderCartStepper();
     ui.modal.hidden = false;
@@ -643,6 +676,34 @@
       viewer.updateFraming();
     }
   }
+  /* ---------- Сценарии освещения ---------- */
+
+  /* Меняет HDR-окружение, экспозицию, тени, тонмаппинг и фон контейнера.
+     Вызывается и при открытии товара, и кликом по кнопкам панели. */
+  function setLightScenario(mode) {
+    const scenario = LIGHT_SCENARIOS[mode] ?? LIGHT_SCENARIOS[DEFAULT_LIGHT];
+    const viewer = ui.viewer;
+
+    viewer.setAttribute("environment-image", scenario.environment);
+    viewer.setAttribute("exposure", scenario.exposure);
+    viewer.setAttribute("shadow-intensity", scenario.shadowIntensity);
+    viewer.setAttribute("shadow-softness", scenario.shadowSoftness);
+    viewer.setAttribute("tone-mapping", scenario.toneMapping);
+
+    // Фон вьюера: класс модификатора на контейнере сцены.
+    if (ui.viewerBox) {
+      for (const name of Object.values(LIGHT_SCENARIOS)) {
+        if (name.className) ui.viewerBox.classList.remove(name.className);
+      }
+      if (scenario.className) ui.viewerBox.classList.add(scenario.className);
+    }
+
+    for (const button of ui.lightButtons) {
+      button.setAttribute("aria-pressed", String(button.dataset.light === mode));
+    }
+    state.light = mode;
+  }
+
   /* ---------- Автоповорот, AR-масштаб ---------- */
 
   function toggleAutoRotate() {
@@ -793,6 +854,9 @@
     });
 
     ui.autoRotate.addEventListener("click", toggleAutoRotate);
+    for (const button of ui.lightButtons) {
+      button.addEventListener("click", () => setLightScenario(button.dataset.light));
+    }
     for (const button of ui.arScaleButtons) {
       button.addEventListener("click", () => setArScale(button.dataset.scale));
     }

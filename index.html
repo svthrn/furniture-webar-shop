@@ -71,9 +71,11 @@
                       max-camera-orbit="auto auto 350%"
                       min-field-of-view="15deg"
                       max-field-of-view="65deg"
-                      shadow-intensity="1"
-                      shadow-softness="0.85"
-                      exposure="1.05"
+                      environment-image="assets/env/studio.hdr"
+                      tone-mapping="agx"
+                      shadow-intensity="1.5"
+                      shadow-softness="0.55"
+                      exposure="0.95"
                       ar-scale="fixed"
                       ar-placement="floor"
                       quick-look-browsers="safari chrome"
@@ -111,6 +113,16 @@
           <button id="auto-rotate" class="viewer-tool viewer-tool--active" type="button"
                   aria-pressed="true"
                   title="Включить или выключить автоповорот модели">Автоповорот</button>
+        </div>
+
+        <div class="viewer-lights" role="group" aria-label="Сценарии освещения">
+          <span class="viewer-lights__label" aria-hidden="true">Освещение:</span>
+          <button class="viewer-light" type="button" data-light="studio"
+                  aria-pressed="true" title="Контрастный студийный свет">Студия</button>
+          <button class="viewer-light" type="button" data-light="daylight"
+                  aria-pressed="false" title="Яркий дневной свет из окна">День</button>
+          <button class="viewer-light" type="button" data-light="evening"
+                  aria-pressed="false" title="Тёплый вечерний свет">Вечер</button>
         </div>
       </div>
 

@@ -353,9 +353,80 @@ output { color: var(--text); font-weight: 600; }
 .modal__viewer {
   position: relative;
   min-height: 340px;
+  display: flex;
+  flex-direction: column;
   /* Студийный радиальный фон: свет сверху, мягкое затемнение по краям. */
   background:
     radial-gradient(90% 75% at 50% 8%, #ffffff 0%, #f1f0ec 42%, #dcdad3 100%);
+  transition: background-color 0.25s ease;
+}
+
+/* Сцена занимает всю высоту колонки, панель освещения лежит под ней
+   в нормальном потоке — сетка модалки не меняется. */
+.modal__viewer > model-viewer {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+}
+
+/* «День»: свежий светлый фон вьюера. */
+.modal__viewer--daylight {
+  background:
+    radial-gradient(90% 75% at 50% 8%, #ffffff 0%, #eef4f8 45%, #dfe9ee 100%);
+}
+
+/* «Вечер»: тёмный тёплый фон и адаптивная подложка кнопок над сценой. */
+.modal__viewer--evening {
+  background:
+    radial-gradient(90% 75% at 50% 10%, #3a3530 0%, #2c2925 45%, #262320 100%);
+}
+.modal__viewer--evening .viewer-tool {
+  color: #f5efe6;
+  background: rgba(38, 35, 32, 0.78);
+  border-color: rgba(245, 239, 230, 0.28);
+}
+.modal__viewer--evening .viewer-tool:hover { color: #fff; background: rgba(58, 53, 48, 0.9); }
+
+/* Панель сценариев света под 3D-сценой. */
+.viewer-lights {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.viewer-lights__label {
+  margin-right: 2px;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.viewer-light {
+  flex: 0 0 auto;
+  padding: 5px 11px;
+  font: inherit;
+  font-size: 0.78rem;
+  color: var(--accent);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.viewer-light:hover { background: var(--accent-soft); border-color: var(--accent-soft); color: var(--accent-hover); }
+
+.viewer-light[aria-pressed="true"],
+.viewer-light[aria-pressed="true"]:hover {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 model-viewer {
