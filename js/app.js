@@ -5,14 +5,8 @@
   "use strict";
 
   const VIEWER_TIMEOUT_MS = 4000;
-  // Быстрые ракурсы камеры (camera-orbit в model-viewer). «3/4» — исходный вид.
-  const CAMERA_PRESETS = {
-    "34": "35deg 72deg 145%",
-    front: "0deg 85deg 145%",
-    side: "90deg 85deg 145%",
-    top: "0deg 10deg 155%",
-  };
-  const DEFAULT_PRESET = "34";
+  // Исходный ракурс камеры: к нему возвращает кнопка «Сбросить вид».
+  const DEFAULT_ORBIT = "35deg 72deg 145%";
   const AR_SCALE_HINTS = {
     fixed: "1:1 — реальный размер мебели",
     auto: "Свободный — размер не привязан к 1:1",
@@ -37,7 +31,6 @@
     selected: null,
     cart: [],
     hotspotSignature: null, // модель, для которой метки уже расставлены
-    preset: null, // ключ активного ракурса камеры
   };
 
   const el = (id) => document.getElementById(id);
@@ -61,7 +54,6 @@
     dimensions: el("dimensions"),
     materials: el("materials"),
     resetView: el("reset-view"),
-    presets: Array.from(document.querySelectorAll(".viewer-view[data-preset]")),
     autoRotate: el("auto-rotate"),
     arScale: el("ar-scale"),
     arScaleHint: el("ar-scale-hint"),
@@ -599,33 +591,24 @@
     state.hotspotSignature = `${product?.id ?? ""}|${dx}|${dy}|${dz}`;
   }
 
-  /* Сброс вида: ракурс 3/4 с исходным масштабом, кнопка подсвечивается как активная. */
+  /* Сброс вида: исходный ракурс 3/4 с исходным масштабом. */
 
   function resetViewerCamera() {
     const viewer = ui.viewer;
     viewer.cameraTarget = "auto auto auto";
-    setCameraPreset(DEFAULT_PRESET);
+    viewer.cameraOrbit = DEFAULT_ORBIT;
     viewer.fieldOfView = "auto";
     if (typeof viewer.updateFraming === "function") {
       viewer.updateFraming();
     }
   }
-  /* ---------- Ракурсы камеры, автоповорот, AR-масштаб ---------- */
-
-  function setCameraPreset(key) {
-    const orbit = CAMERA_PRESETS[key];
-    if (!orbit) return;
-    ui.viewer.cameraOrbit = orbit;
-    state.preset = key;
-    for (const button of ui.presets) {
-      button.setAttribute("aria-pressed", String(button.dataset.preset === key));
-    }
-  }
+  /* ---------- Автоповорот, AR-масштаб ---------- */
 
   function toggleAutoRotate() {
     const on = !ui.viewer.hasAttribute("auto-rotate");
     ui.viewer.toggleAttribute("auto-rotate", on);
     ui.autoRotate.setAttribute("aria-pressed", String(on));
+    ui.autoRotate.classList.toggle("viewer-tool--active", on);
   }
 
   function setArScale(mode) {
@@ -768,9 +751,6 @@
       if (card) openProduct(card.dataset.id);
     });
 
-    for (const button of ui.presets) {
-      button.addEventListener("click", () => setCameraPreset(button.dataset.preset));
-    }
     ui.autoRotate.addEventListener("click", toggleAutoRotate);
     for (const button of ui.arScaleButtons) {
       button.addEventListener("click", () => setArScale(button.dataset.scale));
@@ -847,13 +827,8 @@
       ui.arNote.textContent = "Не удалось загрузить 3D-модель. Проверьте файл модели.";
     });
 
-    // Ручной поворот снимает подсветку ракурса: вид уже не совпадает с кнопкой.
-    ui.viewer.addEventListener("camera-change", (event) => {
-      if (event.detail?.source !== "user-interaction" || state.preset === null) return;
-      state.preset = null;
-      for (const button of ui.presets) button.setAttribute("aria-pressed", "false");
-    });
-
+    // Ручной поворот не должен конфликтовать с автоповоротом: подсветки
+    // ракурсов больше нет, отдельная реакция на camera-change не нужна.
     window.addEventListener("resize", () => {
       if (dimensionsOn()) placeHotspots();
     });

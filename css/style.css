@@ -284,8 +284,8 @@ output { color: var(--text); font-weight: 600; }
 
 @media (max-width: 780px) {
   .modal__dialog { grid-template-columns: 1fr; }
-  /* Три строки: вьюер, ракурсы, описание. */
-  .modal__dialog:not(.modal__dialog--narrow) { grid-template-rows: auto auto auto; }
+  /* Две строки: вьюер и описание. */
+  .modal__dialog:not(.modal__dialog--narrow) { grid-template-rows: auto auto; }
   /* Мобильные браузеры считают 100vh по «большому» вьюпорту — без адресной
      строки. При центрировании окно выходило выше видимой области, и верх
      срезался вместе с крестиком. Прижимаем окно к верхнему краю и берём
@@ -302,13 +302,11 @@ output { color: var(--text); font-weight: 600; }
   .modal__dialog:not(.modal__dialog--narrow) > .modal__info { overflow-y: visible; }
 }
 
-/* Десктоп: окно фиксированной высоты. В левой колонке — вьюер, под ним строка
-   ракурсов, справа прокручивается только описание; крестик лежит вне прокрутки.
-   Строк сетки три: вьюер, ракурсы, описание — иначе авторазмещение положило бы
-   строку ракурсов во вторую колонку, поверх описания. */
+/* Десктоп: окно фиксированной высоты. В левой колонке — вьюер на всю высоту,
+   справа прокручивается только описание; крестик лежит вне прокрутки. */
 @media (min-width: 781px) {
   .modal__dialog:not(.modal__dialog--narrow) {
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr);
     height: min(88vh, 720px);
     max-height: none;
     overflow: hidden;
@@ -319,13 +317,9 @@ output { color: var(--text); font-weight: 600; }
     height: 100%;
     min-height: 0;
   }
-  .modal__dialog:not(.modal__dialog--narrow) > .viewer-views {
-    grid-column: 1;
-    grid-row: 2;
-  }
   .modal__dialog:not(.modal__dialog--narrow) > .modal__info {
     grid-column: 2;
-    grid-row: 1 / -1;
+    grid-row: 1;
     height: 100%;
     min-height: 0;
     overflow-y: auto;
@@ -410,44 +404,6 @@ model-viewer {
 
 /* Модель загружена: полоса доехала до конца и растворяется. */
 .viewer-progress--done { opacity: 0; }
-
-/* Ракурсы камеры: обычная строка под 3D-сценой, в потоке левой колонки.
-   Раньше панель лежала поверх сцены (position: absolute) и перекрывала
-   кнопки «Сбросить вид» и «Размеры». */
-.viewer-views {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 12px;
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-}
-
-.viewer-view {
-  flex: 0 0 auto;
-  padding: 6px 11px;
-  font: inherit;
-  font-size: 0.8rem;
-  color: var(--accent);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 0.16s ease, color 0.16s ease,
-    border-color 0.16s ease;
-}
-
-.viewer-view:hover { background: var(--accent-soft); border-color: var(--accent-soft); color: var(--accent-hover); }
-
-/* Активный ракурс и включённый автоповорот. */
-.viewer-view[aria-pressed="true"],
-.viewer-view[aria-pressed="true"]:hover {
-  color: #fff;
-  background: var(--accent);
-  border-color: var(--accent);
-}
 
 .modal__info { display: grid; gap: 16px; align-content: start; padding: 26px 26px 30px; }
 
@@ -698,15 +654,11 @@ model-viewer {
   .layout { padding: 16px; gap: 16px; }
   .modal { padding: 10px; }
 
-  /* Инструменты над сценой: одна компактная строка сверху,
-     справа место под крестик закрытия. */
+  /* Строка инструментов над сценой: три компактные кнопки, при нехватке
+     ширины переносятся на вторую строку. */
   .viewer-tools { top: 10px; left: 10px; right: 52px; gap: 6px; }
   .viewer-tool { padding: 6px 10px; font-size: 0.74rem; }
   .modal__close { top: 8px; right: 10px; width: 34px; height: 34px; font-size: 1.25rem; }
-
-  /* Строка ракурсов под сценой: на телефоне на всю ширину, без прокрутки. */
-  .viewer-views { padding: 8px 10px; gap: 5px; }
-  .viewer-view { flex: 1 1 auto; padding: 6px 9px; font-size: 0.72rem; text-align: center; }
 
   /* Метки габаритов не должны растягивать сцену. */
   .hotspot { font-size: 0.72rem; padding: 3px 8px 3px 3px; }
