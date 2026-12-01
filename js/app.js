@@ -487,6 +487,10 @@
     resetViewerCamera();
     resetProgressBar();
 
+    // Масштаб из каталога: если у товара его нет, возвращаем 1:1, иначе
+    // размер предыдущей модели остался бы и на следующей.
+    viewer.setAttribute("scale", product.scale || "1 1 1");
+
     // Смена src сбрасывает камеру: после новой загрузки вернём исходный ракурс.
     viewer.addEventListener("load", resetViewerCamera, { once: true });
 
@@ -544,6 +548,43 @@
     for (const hotspot of ui.viewer.querySelectorAll(".hotspot")) {
       hotspot.hidden = !visible;
     }
+  }
+
+  /* Реальные габариты загруженной модели: getDimensions() отдаёт метры уже
+     с учётом атрибута scale, поэтому в сантиметры переводим умножением на 100.
+     Пока модель не готова, в карточке остаются размеры из каталога. */
+  function applyRealDimensions() {
+    const viewer = ui.viewer;
+    if (typeof viewer.getDimensions !== "function") return false;
+
+    let dim = null;
+    try {
+      dim = viewer.getDimensions();
+    } catch (error) {
+      return false; // модель ещё не готова
+    }
+    if (!dim) return false;
+
+    const sizes = {
+      width: Math.round(dim.x * 100),
+      depth: Math.round(dim.z * 100),
+      height: Math.round(dim.y * 100),
+    };
+
+    for (const value of Object.values(sizes)) {
+      // Нулевые и нечисловые размеры означают, что геометрия ещё не отдана:
+      // лучше оставить каталожные числа, чем показать «0 см».
+      if (!Number.isFinite(value) || value <= 0) return false;
+    }
+
+    for (const key of ["width", "depth", "height"]) {
+      const label = `${sizes[key]} см`;
+      const hotspot = viewer.querySelector(`[data-dim="${key}"]`);
+      if (hotspot) hotspot.textContent = label;
+      const row = el(`dim-${key}`);
+      if (row) row.textContent = label;
+    }
+    return true;
   }
 
   /* Расставляет 3D-метки по реальным границам модели: работает для любой .glb,
@@ -817,8 +858,14 @@
     ui.viewer.addEventListener("load", () => {
       finishProgressBar();
       updateArAvailability();
-      // Ждём, пока model-viewer отдаст размеры после отрисовки кадра.
-      window.requestAnimationFrame(() => window.setTimeout(placeHotspots, 0));
+      // Ждём, пока model-viewer отдаст размеры после отрисовки кадра,
+      // затем подставляем реальные габариты и ставим метки.
+      window.requestAnimationFrame(() =>
+        window.setTimeout(() => {
+          applyRealDimensions();
+          placeHotspots();
+        }, 0)
+      );
       if (dimensionsOn()) setHotspotsVisible(true);
     });
 
