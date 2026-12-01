@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WebAR-каталог мебели</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect width='48' height='48' rx='12' fill='%232c3444'/><path d='M24 11l13 7.5v15L24 41l-13-7.5v-15z' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linejoin='round'/></svg>">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=2">
   <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4/dist/model-viewer.min.js"></script>
 </head>
 <body>
@@ -76,6 +76,7 @@
                       exposure="1.05"
                       ar-scale="fixed"
                       ar-placement="floor"
+                      quick-look-browsers="safari chrome"
                       touch-action="pan-y"
                       alt="3D-модель мебели">
           <div id="viewer-progress" class="viewer-progress" slot="progress-bar" hidden
@@ -84,9 +85,6 @@
               <span class="viewer-progress__bar"></span>
             </span>
           </div>
-          <button id="ar-button" class="ar-button" type="button" slot="ar-button" hidden>
-            Поставить в комнате (AR)
-          </button>
           <button id="hotspot-width" class="hotspot" type="button"
                   slot="hotspot-width" data-position="0 0 0" data-normal="0 0 1">
             <span class="hotspot__dot" aria-hidden="true"></span>
@@ -111,14 +109,14 @@
                   aria-pressed="false"
                   title="Показать габариты прямо на модели">Размеры</button>
         </div>
+      </div>
 
-        <div class="viewer-views" role="group" aria-label="Ракурсы камеры">
-          <button class="viewer-view" type="button" data-preset="34" aria-pressed="true">3/4</button>
-          <button class="viewer-view" type="button" data-preset="front" aria-pressed="false">Спереди</button>
-          <button class="viewer-view" type="button" data-preset="side" aria-pressed="false">Сбоку</button>
-          <button class="viewer-view" type="button" data-preset="top" aria-pressed="false">Сверху</button>
-          <button id="auto-rotate" class="viewer-view" type="button" aria-pressed="true">Автоповорот</button>
-        </div>
+      <div class="viewer-views" role="group" aria-label="Ракурсы камеры">
+        <button class="viewer-view" type="button" data-preset="34" aria-pressed="true">3/4</button>
+        <button class="viewer-view" type="button" data-preset="front" aria-pressed="false">Спереди</button>
+        <button class="viewer-view" type="button" data-preset="side" aria-pressed="false">Сбоку</button>
+        <button class="viewer-view" type="button" data-preset="top" aria-pressed="false">Сверху</button>
+        <button id="auto-rotate" class="viewer-view" type="button" aria-pressed="true">Автоповорот</button>
       </div>
 
       <div class="modal__info">
@@ -232,6 +230,6 @@
 
   <script src="js/qrcode-generator.js"></script>
   <script src="js/qrcode.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/app.js?v=2"></script>
 </body>
 </html>

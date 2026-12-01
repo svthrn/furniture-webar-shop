@@ -284,6 +284,8 @@ output { color: var(--text); font-weight: 600; }
 
 @media (max-width: 780px) {
   .modal__dialog { grid-template-columns: 1fr; }
+  /* Три строки: вьюер, ракурсы, описание. */
+  .modal__dialog:not(.modal__dialog--narrow) { grid-template-rows: auto auto auto; }
   /* Мобильные браузеры считают 100vh по «большому» вьюпорту — без адресной
      строки. При центрировании окно выходило выше видимой области, и верх
      срезался вместе с крестиком. Прижимаем окно к верхнему краю и берём
@@ -293,19 +295,41 @@ output { color: var(--text); font-weight: 600; }
     max-height: calc(100vh - 20px);
     max-height: calc(100dvh - 20px);
   }
+  /* Вьюер получает фиксированную высоту: со `auto` он растягивался бы
+     на всё содержимое и уводил описание с кнопками под экран. */
+  .modal__dialog:not(.modal__dialog--narrow) > .modal__viewer { height: 300px; }
+  .modal__dialog:not(.modal__dialog--narrow) > .modal__viewer > model-viewer { min-height: 0; }
+  .modal__dialog:not(.modal__dialog--narrow) > .modal__info { overflow-y: visible; }
 }
 
-/* Десктоп: окно фиксированной высоты. Слева вьюер стоит на месте, справа
-   прокручивается только описание; крестик лежит вне прокрутки. */
+/* Десктоп: окно фиксированной высоты. В левой колонке — вьюер, под ним строка
+   ракурсов, справа прокручивается только описание; крестик лежит вне прокрутки.
+   Строк сетки три: вьюер, ракурсы, описание — иначе авторазмещение положило бы
+   строку ракурсов во вторую колонку, поверх описания. */
 @media (min-width: 781px) {
   .modal__dialog:not(.modal__dialog--narrow) {
-    grid-template-rows: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
     height: min(88vh, 720px);
     max-height: none;
     overflow: hidden;
   }
-  .modal__dialog:not(.modal__dialog--narrow) > .modal__viewer { height: 100%; min-height: 0; }
-  .modal__dialog:not(.modal__dialog--narrow) > .modal__info { height: 100%; min-height: 0; overflow-y: auto; }
+  .modal__dialog:not(.modal__dialog--narrow) > .modal__viewer {
+    grid-column: 1;
+    grid-row: 1;
+    height: 100%;
+    min-height: 0;
+  }
+  .modal__dialog:not(.modal__dialog--narrow) > .viewer-views {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .modal__dialog:not(.modal__dialog--narrow) > .modal__info {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+  }
 }
 
 .modal__close {
@@ -346,6 +370,9 @@ model-viewer {
   min-height: 340px;
   /* Постер — картинка модели; фон под ней берём из студийного градиента. */
   --poster-color: transparent;
+  /* Встроенная AR-кнопка внутри сцены не нужна: AR запускает кнопка
+     «Поставить в комнате» в правой колонке, поэтому слот отключён. */
+  --ar-button-display: none;
 }
 
 /* ---------- Индикатор загрузки модели ---------- */
@@ -384,21 +411,18 @@ model-viewer {
 /* Модель загружена: полоса доехала до конца и растворяется. */
 .viewer-progress--done { opacity: 0; }
 
-/* Ракурсы камеры и автоповорот: строка внизу сцены, над ней — кнопка AR. */
+/* Ракурсы камеры: обычная строка под 3D-сценой, в потоке левой колонки.
+   Раньше панель лежала поверх сцены (position: absolute) и перекрывала
+   кнопки «Сбросить вид» и «Размеры». */
 .viewer-views {
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 10px;
-  z-index: 2;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  padding: 10px 12px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
 }
-
-.viewer-views::-webkit-scrollbar { display: none; }
 
 .viewer-view {
   flex: 0 0 auto;
@@ -406,17 +430,16 @@ model-viewer {
   font: inherit;
   font-size: 0.8rem;
   color: var(--accent);
-  background: rgba(255, 255, 255, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  transition: background-color 0.16s ease, color 0.16s ease;
+  transition: background-color 0.16s ease, color 0.16s ease,
+    border-color 0.16s ease;
 }
 
-.viewer-view:hover { background: #fff; color: var(--accent-hover); }
+.viewer-view:hover { background: var(--accent-soft); border-color: var(--accent-soft); color: var(--accent-hover); }
 
 /* Активный ракурс и включённый автоповорот. */
 .viewer-view[aria-pressed="true"],
@@ -424,24 +447,6 @@ model-viewer {
   color: #fff;
   background: var(--accent);
   border-color: var(--accent);
-}
-}
-
-.ar-button {
-  position: absolute;
-  left: 50%;
-  /* Над строкой ракурсов внизу сцены. */
-  bottom: 52px;
-  transform: translateX(-50%);
-  padding: 11px 18px;
-  font: inherit;
-  font-weight: 600;
-  color: #fff;
-  background: var(--accent);
-  border: 0;
-  border-radius: 999px;
-  cursor: pointer;
-  box-shadow: 0 6px 18px rgba(47, 74, 122, 0.4);
 }
 
 .modal__info { display: grid; gap: 16px; align-content: start; padding: 26px 26px 30px; }
@@ -693,15 +698,15 @@ model-viewer {
   .layout { padding: 16px; gap: 16px; }
   .modal { padding: 10px; }
 
-  /* Панель над сценой: одна строка сверху, справа место под крестик. */
+  /* Инструменты над сценой: одна компактная строка сверху,
+     справа место под крестик закрытия. */
   .viewer-tools { top: 10px; left: 10px; right: 52px; gap: 6px; }
   .viewer-tool { padding: 6px 10px; font-size: 0.74rem; }
   .modal__close { top: 8px; right: 10px; width: 34px; height: 34px; font-size: 1.25rem; }
 
-  /* AR-кнопка компактнее на телефоне; строка ракурсов плотнее. */
-  .ar-button { padding: 8px 14px; font-size: 0.85rem; bottom: 52px; }
-  .viewer-views { left: 8px; right: 8px; bottom: 8px; gap: 5px; }
-  .viewer-view { padding: 5px 8px; font-size: 0.72rem; }
+  /* Строка ракурсов под сценой: на телефоне на всю ширину, без прокрутки. */
+  .viewer-views { padding: 8px 10px; gap: 5px; }
+  .viewer-view { flex: 1 1 auto; padding: 6px 9px; font-size: 0.72rem; text-align: center; }
 
   /* Метки габаритов не должны растягивать сцену. */
   .hotspot { font-size: 0.72rem; padding: 3px 8px 3px 3px; }
