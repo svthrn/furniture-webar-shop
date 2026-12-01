@@ -55,7 +55,6 @@
     viewer: el("viewer"),
     viewerProgress: el("viewer-progress"),
     viewerProgressBar: el("viewer-progress").querySelector(".viewer-progress__bar"),
-    arButton: el("ar-button"),
     arNote: el("ar-note"),
     dimColor: el("dim-color"),
     dimToggle: el("dimensions-toggle"),
@@ -707,15 +706,24 @@
 
   /* ---------- AR ---------- */
 
-  /* Кнопка в слоте model-viewer только на смартфоне с AR; на ПК — QR-код. */
+  /* Клик по «Поставить в комнате»: синхронно, без await и setTimeout —
+     иначе iOS Safari теряет user gesture и AR Quick Look не стартует.
+     Есть AR — запускаем сразу, нет — показываем QR-код для телефона. */
+  function onArButtonClick() {
+    if (ui.viewer.canActivateAR === true) {
+      ui.viewer.activateAR();
+      return;
+    }
+    openQr();
+  }
+
+  /* Подсказка под кнопкой и доступность переключателя AR-масштаба. */
   function updateArAvailability() {
     const canAr = ui.viewer.canActivateAR === true;
-    ui.arButton.hidden = !canAr;
     ui.arScale.hidden = !canAr;
-    ui.qrOpen.hidden = canAr;
     ui.arNote.textContent = canAr
-      ? "Перетащите модель по комнате и нажмите «Поставить в комнате (AR)»."
-      : "На смартфоне с поддержкой AR «Поставить в комнате» откроет модель в вашей комнате: Android — Scene Viewer или WebXR, iOS — Quick Look. Здесь кнопка покажет QR-код для телефона.";
+      ? "Перетащите модель по комнате: «Поставить в комнате» откроет её в вашей комнате."
+      : "На этом устройстве AR недоступен — «Поставить в комнате» покажет QR-код: отсканируйте его камерой телефона, и модель откроется в AR. Для iPhone нужен файл .usdz, для Android — .glb.";
   }
 
   /* ---------- События ---------- */
@@ -781,7 +789,7 @@
     ui.pillMinus.addEventListener("click", () => stepSelected(-1));
     ui.pillPlus.addEventListener("click", () => stepSelected(1));
 
-    ui.qrOpen.addEventListener("click", openQr);
+    ui.qrOpen.addEventListener("click", onArButtonClick);
     ui.cartOpen.addEventListener("click", openCart);
 
     ui.cartClear.addEventListener("click", () => {
