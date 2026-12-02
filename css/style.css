@@ -211,12 +211,10 @@ output { color: var(--text); font-weight: 600; }
   height: auto;
   object-fit: contain;
   opacity: 0;
-  transition: transform 0.28s ease, opacity 0.28s ease;
+  transition: opacity 0.28s ease;
 }
 
 .card__poster--ready .card__poster-img { opacity: 1; }
-
-.card:hover .card__poster--ready .card__poster-img { transform: scale(1.06); }
 
 /* Постер не найден: та же геометрия, что у картинки, чтобы карточка не «прыгала». */
 .card__poster--empty .card__poster-img { display: none; }
