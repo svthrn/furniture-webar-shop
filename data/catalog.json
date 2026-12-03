@@ -25,7 +25,7 @@
       "category": "Столы",
       "price": 18900,
       "scale": "0.5 0.5 0.5",
-      "dimensions": { "width": 95, "depth": 60, "height": 42 },
+      "dimensions": { "width": 144, "depth": 72, "height": 25 },
       "materials": ["Массив дерева", "Шпон", "Устойчивые опоры"],
       "color": "Натуральное дерево",
       "colors": [
@@ -41,6 +41,7 @@
       "name": "Диван Loft",
       "category": "Диваны",
       "price": 89900,
+      "scale": "0.7 0.7 0.7",
       "dimensions": { "width": 196, "depth": 85, "height": 88 },
       "materials": ["Рогожка", "Каркас из массива", "Наполнитель ППУ", "Деревянные ножки"],
       "color": "Графит",
