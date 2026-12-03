@@ -63,16 +63,15 @@
                       ar-modes="webxr scene-viewer quick-look"
                       camera-controls
                       disable-tap
-                      auto-rotate
                       bounds="auto"
                       camera-target="auto auto auto"
-                      camera-orbit="35deg 72deg 145%"
+                      camera-orbit="0deg 75deg 145%"
                       min-camera-orbit="auto auto 65%"
                       max-camera-orbit="auto auto 350%"
                       min-field-of-view="15deg"
                       max-field-of-view="65deg"
                       environment-image="assets/env/studio.hdr"
-                      tone-mapping="agx"
+                      tone-mapping="neutral"
                       shadow-intensity="1.5"
                       shadow-softness="0.55"
                       exposure="0.95"
@@ -110,8 +109,8 @@
           <button id="dimensions-toggle" class="viewer-tool" type="button"
                   aria-pressed="false"
                   title="Показать габариты прямо на модели">Размеры</button>
-          <button id="auto-rotate" class="viewer-tool viewer-tool--active" type="button"
-                  aria-pressed="true"
+          <button id="auto-rotate" class="viewer-tool" type="button"
+                  aria-pressed="false"
                   title="Включить или выключить автоповорот модели">Автоповорот</button>
         </div>
 

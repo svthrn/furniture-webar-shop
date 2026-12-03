@@ -6,7 +6,7 @@
 
   const VIEWER_TIMEOUT_MS = 4000;
   // Исходный ракурс камеры: к нему возвращает кнопка «Сбросить вид».
-  const DEFAULT_ORBIT = "35deg 72deg 145%";
+  const DEFAULT_ORBIT = "0deg 75deg 145%";
   const AR_SCALE_HINTS = {
     fixed: "1:1 — реальный размер мебели",
     auto: "Свободный — размер не привязан к 1:1",
@@ -18,7 +18,7 @@
       exposure: "0.95",
       shadowIntensity: "1.5",
       shadowSoftness: "0.55",
-      toneMapping: "agx",
+      toneMapping: "neutral",
       className: "",
     },
     daylight: {
@@ -670,7 +670,7 @@
   function resetViewerCamera() {
     const viewer = ui.viewer;
     viewer.cameraTarget = "auto auto auto";
-    viewer.cameraOrbit = DEFAULT_ORBIT;
+    viewer.cameraOrbit = state.selected?.cameraOrbit || DEFAULT_ORBIT;
     viewer.fieldOfView = "auto";
     if (typeof viewer.updateFraming === "function") {
       viewer.updateFraming();
