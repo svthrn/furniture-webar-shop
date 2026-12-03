@@ -48,7 +48,7 @@
         { "id": "graphite", "name": "Графит", "hex": "#3b4252" }
       ],
       "model": "assets/models/sofa.glb",
-      "cameraOrbit": "-90deg 75deg 145%",
+      "cameraOrbit": "0deg 75deg 145%",
       "poster": "assets/posters/sofa-loft.webp",
       "ios_src": null,
       "description": "Трёхместный диван с двумя декоративными подушками и устойчивыми деревянными ножками."
