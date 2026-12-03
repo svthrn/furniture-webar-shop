@@ -262,6 +262,9 @@ MODELS = (
 def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     for name, builder, materials in MODELS:
+        # Не заменять оригинальный диван упрощённой моделью из примитивов.
+        if name == "sofa.glb":
+            continue
         path = OUT_DIR / name
         build_glb(path, builder(), materials)
         print("%s: %.1f KB" % (path.relative_to(ROOT), path.stat().st_size / 1024.0))

@@ -41,8 +41,7 @@
       "name": "Диван Loft",
       "category": "Диваны",
       "price": 89900,
-      "scale": "0.7 0.7 0.7",
-      "dimensions": { "width": 196, "depth": 85, "height": 88 },
+      "dimensions": { "width": 196, "depth": 96, "height": 93 },
       "materials": ["Рогожка", "Каркас из массива", "Наполнитель ППУ", "Деревянные ножки"],
       "color": "Графит",
       "colors": [
